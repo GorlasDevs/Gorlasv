@@ -1,8 +1,14 @@
 
 import * as THREE from 'three';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
+import { GorillaLocomotion } from './locomotion.js';
+
+// ======================================
+// GORLAS INITIALIZATION
+// ======================================
 
 const scene = new THREE.Scene();
+
 scene.background = new THREE.Color(0x090b0e);
 scene.fog = new THREE.FogExp2(0x090b0e, 0.035);
 
@@ -29,17 +35,23 @@ renderer.setSize(
 );
 
 renderer.xr.enabled = true;
+
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 document.body.appendChild(renderer.domElement);
 
+// ======================================
 // LIGHTING
+// ======================================
 
-scene.add(new THREE.AmbientLight(0x9aa4b0, 0.28));
+scene.add(
+  new THREE.AmbientLight(0x9aa4b0, 0.28)
+);
 
 const mainLight = new THREE.DirectionalLight(
   0xc7d0dc,
@@ -48,6 +60,7 @@ const mainLight = new THREE.DirectionalLight(
 
 mainLight.position.set(-5, 9, 4);
 mainLight.castShadow = true;
+
 mainLight.shadow.mapSize.set(1024, 1024);
 
 mainLight.shadow.camera.left = -18;
@@ -65,6 +78,7 @@ const ceilingLight = new THREE.PointLight(
 );
 
 ceilingLight.position.set(0, 4.7, -1);
+
 scene.add(ceilingLight);
 
 const redLight = new THREE.PointLight(
@@ -75,16 +89,26 @@ const redLight = new THREE.PointLight(
 );
 
 redLight.position.set(-7, 3.2, -7);
+
 scene.add(redLight);
 
+// ======================================
 // MATERIALS
+// ======================================
 
-const mat = (color, roughness = 0.9, metalness = 0) =>
-  new THREE.MeshStandardMaterial({
+const mat = (
+  color,
+  roughness = 0.9,
+  metalness = 0
+) => {
+
+  return new THREE.MeshStandardMaterial({
     color,
     roughness,
     metalness
   });
+
+};
 
 const concrete = mat(0x55585b);
 const floorMat = mat(0x34383c);
@@ -95,7 +119,9 @@ const boxLight = mat(0x594735);
 const stripeYellow = mat(0xc49b28);
 const stripeBlack = mat(0x111315);
 
+// ======================================
 // BOX CREATION
+// ======================================
 
 function addBox(
   w, h, d,
@@ -104,12 +130,14 @@ function addBox(
   cast = true,
   receive = true
 ) {
+
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
     material
   );
 
   mesh.position.set(x, y, z);
+
   mesh.castShadow = cast;
   mesh.receiveShadow = receive;
 
@@ -118,14 +146,39 @@ function addBox(
   return mesh;
 }
 
+// ======================================
 // MAIN ROOM
+// ======================================
 
-addBox(34, 0.35, 34, 0, -0.18, -5, floorMat);
+addBox(
+  34, 0.35, 34,
+  0, -0.18, -5,
+  floorMat
+);
 
-addBox(34, 6, 0.35, 0, 3, -22, concrete);
-addBox(0.35, 6, 34, -17, 3, -5, concrete);
-addBox(0.35, 6, 34, 17, 3, -5, concrete);
-addBox(34, 6, 0.35, 0, 3, 12, concrete);
+addBox(
+  34, 6, 0.35,
+  0, 3, -22,
+  concrete
+);
+
+addBox(
+  0.35, 6, 34,
+  -17, 3, -5,
+  concrete
+);
+
+addBox(
+  0.35, 6, 34,
+  17, 3, -5,
+  concrete
+);
+
+addBox(
+  34, 6, 0.35,
+  0, 3, 12,
+  concrete
+);
 
 addBox(
   34, 0.25, 34,
@@ -133,11 +186,14 @@ addBox(
   mat(0x24282d)
 );
 
+// ======================================
 // FLOOR TILE SEAMS
+// ======================================
 
 const seamMat = mat(0x25292d);
 
 for (let x = -16; x <= 16; x += 4) {
+
   addBox(
     0.025, 0.008, 34,
     x, 0.002, -5,
@@ -145,9 +201,11 @@ for (let x = -16; x <= 16; x += 4) {
     false,
     false
   );
+
 }
 
 for (let z = -21; z <= 11; z += 4) {
+
   addBox(
     34, 0.008, 0.025,
     0, 0.002, z,
@@ -155,11 +213,19 @@ for (let z = -21; z <= 11; z += 4) {
     false,
     false
   );
+
 }
 
+// ======================================
 // WAREHOUSE SHELVES
+// ======================================
 
-function makeShelf(x, z, width = 5.2, levels = 3) {
+function makeShelf(
+  x,
+  z,
+  width = 5.2,
+  levels = 3
+) {
 
   const height = 4.4;
   const depth = 1.25;
@@ -180,11 +246,17 @@ function makeShelf(x, z, width = 5.2, levels = 3) {
       px, height / 2, z - depth / 2,
       darkMetal
     );
+
   }
 
-  for (let level = 0; level <= levels; level++) {
+  for (
+    let level = 0;
+    level <= levels;
+    level++
+  ) {
 
-    const y = 0.25 + level * (height / levels);
+    const y =
+      0.25 + level * (height / levels);
 
     addBox(
       width, 0.13, depth,
@@ -197,11 +269,17 @@ function makeShelf(x, z, width = 5.2, levels = 3) {
       x, y + 0.08, z - depth / 2,
       darkMetal
     );
+
   }
 
-  for (let level = 0; level < levels; level++) {
+  for (
+    let level = 0;
+    level < levels;
+    level++
+  ) {
 
-    const y = 0.55 + level * (height / levels);
+    const y =
+      0.55 + level * (height / levels);
 
     const count = 2 + (level % 2);
 
@@ -222,13 +300,18 @@ function makeShelf(x, z, width = 5.2, levels = 3) {
         bx,
         y + bh / 2,
         z + 0.02,
-        (i + level) % 2 ? boxMat : boxLight
+        (i + level) % 2
+          ? boxMat
+          : boxLight
       );
 
       box.rotation.y =
         (i % 2 ? 1 : -1) * 0.025;
+
     }
+
   }
+
 }
 
 makeShelf(-11.2, -9, 5.5, 3);
@@ -236,7 +319,9 @@ makeShelf(-5.2, -9, 5.5, 3);
 makeShelf(0.8, -9, 5.5, 3);
 makeShelf(6.8, -9, 5.5, 3);
 
+// ======================================
 // INDUSTRIAL CORRIDOR
+// ======================================
 
 addBox(
   7.5, 4.8, 0.25,
@@ -267,6 +352,7 @@ for (let i = -4; i <= 4; i++) {
   );
 
   stripe.rotation.z = -0.55;
+
 }
 
 addBox(
@@ -287,7 +373,9 @@ addBox(
   mat(0x17191c)
 );
 
+// ======================================
 // SIDE PASSAGE AND RAILINGS
+// ======================================
 
 addBox(
   0.22, 3.2, 8,
@@ -306,18 +394,26 @@ for (let i = 0; i < 2; i++) {
   );
 
   rail.rotation.x = -0.12;
+
 }
 
-for (let z = -5.5; z <= 1; z += 1.5) {
+for (
+  let z = -5.5;
+  z <= 1;
+  z += 1.5
+) {
 
   addBox(
     0.09, 1.9, 0.09,
     8.6, 0.95, z,
     darkMetal
   );
+
 }
 
+// ======================================
 // CONTROL PANEL
+// ======================================
 
 addBox(
   0.9, 1.15, 0.18,
@@ -334,10 +430,15 @@ const screen = new THREE.Mesh(
   })
 );
 
-screen.position.set(-7.5, 1.35, 0.38);
+screen.position.set(
+  -7.5, 1.35, 0.38
+);
+
 scene.add(screen);
 
+// ======================================
 // RED EMERGENCY LIGHT
+// ======================================
 
 addBox(
   0.2, 0.55, 0.12,
@@ -354,21 +455,42 @@ const alarm = new THREE.Mesh(
   })
 );
 
-alarm.position.set(2.7, 1.6, -16.92);
+alarm.position.set(
+  2.7, 1.6, -16.92
+);
+
 scene.add(alarm);
 
+// ======================================
+// GORILLA LOCOMOTION
+// ======================================
+
+const locomotion = new GorillaLocomotion({
+  renderer,
+  scene,
+  camera
+});
+
+// ======================================
 // DESKTOP CONTROLS
+// ======================================
 
 const keys = Object.create(null);
 
 let desktopActive = false;
+
 let yaw = 0;
 let pitch = 0;
 
 const moveSpeed = 4.2;
+
 const clock = new THREE.Clock();
 
-const overlay = document.getElementById('overlay');
+const overlay =
+  document.getElementById('overlay');
+
+const playButton =
+  document.getElementById('playButton');
 
 function startDesktop() {
 
@@ -377,11 +499,13 @@ function startDesktop() {
   overlay.style.display = 'none';
 
   renderer.domElement.requestPointerLock?.();
+
 }
 
-document
-  .getElementById('playButton')
-  .addEventListener('click', startDesktop);
+playButton.addEventListener(
+  'click',
+  startDesktop
+);
 
 document.addEventListener(
   'pointerlockchange',
@@ -396,7 +520,9 @@ document.addEventListener(
       overlay.style.display = 'grid';
 
       desktopActive = false;
+
     }
+
   }
 );
 
@@ -418,139 +544,191 @@ document.addEventListener(
       -1.45,
       1.45
     );
+
   }
 );
 
-window.addEventListener('keydown', (event) => {
-  keys[event.code] = true;
-});
+window.addEventListener(
+  'keydown',
+  (event) => {
 
-window.addEventListener('keyup', (event) => {
-  keys[event.code] = false;
-});
+    keys[event.code] = true;
 
+  }
+);
+
+window.addEventListener(
+  'keyup',
+  (event) => {
+
+    keys[event.code] = false;
+
+  }
+);
+
+// ======================================
 // VR BUTTON
+// ======================================
 
-const nativeVRButton = VRButton.createButton(renderer);
+const vrButton = VRButton.createButton(renderer);
 
-nativeVRButton.textContent = 'ENTER VR';
+vrButton.textContent = 'ENTER VR';
 
-nativeVRButton.style.position = 'static';
-nativeVRButton.style.margin = '8px';
-nativeVRButton.style.padding = '13px 22px';
-nativeVRButton.style.border = '1px solid #777';
-nativeVRButton.style.background = '#17191c';
-nativeVRButton.style.color = '#eee';
-nativeVRButton.style.font = '15px Arial, sans-serif';
-nativeVRButton.style.cursor = 'pointer';
+vrButton.style.position = 'static';
+vrButton.style.margin = '8px';
+vrButton.style.padding = '13px 22px';
+vrButton.style.border = '1px solid #777';
+vrButton.style.background = '#17191c';
+vrButton.style.color = '#eee';
+vrButton.style.font = '15px Arial';
 
 document
   .getElementById('panel')
-  .appendChild(nativeVRButton);
+  .appendChild(vrButton);
 
 renderer.xr.addEventListener(
   'sessionstart',
   () => {
-    overlay.style.display = 'none';
+
     desktopActive = false;
+
+    overlay.style.display = 'none';
+
   }
 );
 
 renderer.xr.addEventListener(
   'sessionend',
   () => {
+
     overlay.style.display = 'grid';
+
   }
 );
 
-// MOVEMENT
+// ======================================
+// DESKTOP MOVEMENT
+// ======================================
 
 const direction = new THREE.Vector3();
 const forward = new THREE.Vector3();
 const right = new THREE.Vector3();
 
-function animate() {
+function updateDesktop(dt) {
 
-  const dt = Math.min(clock.getDelta(), 0.05);
+  if (
+    !desktopActive ||
+    renderer.xr.isPresenting
+  ) return;
 
-  if (!renderer.xr.isPresenting && desktopActive) {
+  camera.rotation.order = 'YXZ';
 
-    camera.rotation.order = 'YXZ';
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
 
-    camera.rotation.y = yaw;
-    camera.rotation.x = pitch;
+  forward.set(
+    -Math.sin(yaw),
+    0,
+    -Math.cos(yaw)
+  );
 
-    forward.set(
-      -Math.sin(yaw),
-      0,
-      -Math.cos(yaw)
+  right.set(
+    Math.cos(yaw),
+    0,
+    -Math.sin(yaw)
+  );
+
+  direction.set(0, 0, 0);
+
+  if (keys.KeyW) direction.add(forward);
+  if (keys.KeyS) direction.sub(forward);
+  if (keys.KeyD) direction.add(right);
+  if (keys.KeyA) direction.sub(right);
+
+  if (direction.lengthSq() > 0) {
+
+    direction.normalize();
+
+    locomotion.rig.position.addScaledVector(
+      direction,
+      moveSpeed * dt
     );
 
-    right.set(
-      Math.cos(yaw),
-      0,
-      -Math.sin(yaw)
-    );
+  }
 
-    direction.set(0, 0, 0);
+  locomotion.rig.position.y = 0;
 
-    if (keys.KeyW) direction.add(forward);
-    if (keys.KeyS) direction.sub(forward);
-    if (keys.KeyD) direction.add(right);
-    if (keys.KeyA) direction.sub(right);
-
-    if (direction.lengthSq() > 0) {
-
-      direction.normalize();
-
-      camera.position.addScaledVector(
-        direction,
-        moveSpeed * dt
-      );
-    }
-
-    camera.position.y = 1.65;
-
-    camera.position.x = THREE.MathUtils.clamp(
-      camera.position.x,
+  locomotion.rig.position.x =
+    THREE.MathUtils.clamp(
+      locomotion.rig.position.x,
       -15.8,
       15.8
     );
 
-    camera.position.z = THREE.MathUtils.clamp(
-      camera.position.z,
+  locomotion.rig.position.z =
+    THREE.MathUtils.clamp(
+      locomotion.rig.position.z,
       -20.8,
       10.8
     );
+
+}
+
+// ======================================
+// MAIN GAME LOOP
+// ======================================
+
+function animate() {
+
+  const dt = Math.min(
+    clock.getDelta(),
+    0.05
+  );
+
+  updateDesktop(dt);
+
+  if (renderer.xr.isPresenting) {
+
+    locomotion.update(dt);
+
   }
 
-  // FLICKERING LIGHTS
+  // LIGHT FLICKER
+
+  const now = performance.now();
 
   ceilingLight.intensity =
     21 +
-    Math.sin(performance.now() * 0.006) * 2.2 +
+    Math.sin(now * 0.006) * 2.2 +
     (Math.random() < 0.012 ? -8 : 0);
 
   redLight.intensity =
     10 +
-    Math.sin(performance.now() * 0.002) * 2;
+    Math.sin(now * 0.002) * 2;
 
   renderer.render(scene, camera);
+
 }
 
 renderer.setAnimationLoop(animate);
 
+// ======================================
 // WINDOW RESIZE
+// ======================================
 
-window.addEventListener('resize', () => {
+window.addEventListener(
+  'resize',
+  () => {
 
-  camera.aspect =
-    window.innerWidth / window.innerHeight;
+    camera.aspect =
+      window.innerWidth / window.innerHeight;
 
-  camera.updateProjectionMatrix();
+    camera.updateProjectionMatrix();
 
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
-});
+    renderer.setSize(
+      window.innerWidth,
+      window.innerHeight
+    );
+
+  }
+);
